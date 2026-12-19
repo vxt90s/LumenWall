@@ -1,0 +1,43 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add x86_64-pc-windows-msvc
+
+      - name: Check workspace
+        run: cargo check --workspace --target x86_64-pc-windows-msvc
+
+      - name: Test shared settings
+        run: cargo test -p lumenwall-shared --target x86_64-pc-windows-msvc
+
+      - name: Build and check installer
+        run: ./installer/ci-build.ps1
+
+      - name: Attach installer and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: LumenWall-win-x64
+          path: |
+            dist/LumenWall-Setup.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
