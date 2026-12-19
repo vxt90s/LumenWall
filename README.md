@@ -63,3 +63,74 @@ To verify the installer integrity in PowerShell:
 
 ```powershell
 (Get-FileHash .\LumenWall-Setup.exe -Algorithm SHA256).Hash -eq (Get-Content .\SHA256SUMS.txt).Split(' ')[0].ToUpper()
+```
+
+## 🚀 Quick Start
+
+1. Launch **LumenWall Studio** from your Start Menu.
+2. Click **+ Add Wallpaper** and choose any local video (`.mp4`, `.webm`, `.mkv`) or shader (`.wgsl`, `.hlsl`).
+3. Hover over a library card for a muted live preview, and click it to apply it to your desktop.
+4. Use the right-hand panel to toggle **Pause/Resume**, adjust **Volume**, pick **FPS**, switch **Scaling** (`Fill`, `Fit`, `Stretch`, `Span`), or target a specific monitor.
+5. Close Studio whenever you're done—the background daemon keeps your wallpaper running and sits in your system tray (right-click the tray icon to pause, skip, or exit).
+
+All settings, thumbnails, and cached playback proxies are stored locally in `%APPDATA%\LumenWall`.
+
+## 🖥️ Requirements
+
+* **OS:** Windows 11 x64 or Windows 10 x64 (22H2+)
+* **GPU:** Direct3D 12–compatible graphics adapter (required for live shaders)
+* **Codecs:** Standard Windows Media Foundation codecs for video playback
+* **Runtime:** [Microsoft VC++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) (already present on most Windows PCs)
+
+## 🔨 Build from Source
+
+To compile LumenWall yourself on Windows x64, install **Rust (1.95+)** with the `x86_64-pc-windows-msvc` target, **Visual Studio C++ Build Tools**, and the **Windows SDK**:
+
+```powershell
+git clone https://github.com/vxt90s/LumenWall.git
+cd LumenWall
+
+rustup target add x86_64-pc-windows-msvc
+cargo check --workspace --target x86_64-pc-windows-msvc
+cargo test -p lumenwall-shared --target x86_64-pc-windows-msvc
+cargo build --workspace --release --target x86_64-pc-windows-msvc
+```
+
+Compiled binaries are output to `target\x86_64-pc-windows-msvc\release\`.
+
+To package `dist\LumenWall-Setup.exe`, install **Inno Setup** and **DirectX Shader Compiler (DXC)**, then run:
+
+```powershell
+.\installer\build.ps1 -DxcDirectory "C:\path\to\dxc" -InnoCompiler "C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
+```
+
+## 🗂️ Project Layout
+
+```text
+LumenWall/
+├── .github/workflows/   # Automated Windows CI build & installer checks
+├── assets/
+│   ├── brand/           # App logo, tray icon, and multi-size ICO assets
+│   ├── icons/           # Local SVG icons for the Studio interface
+│   ├── screenshots/     # README preview screenshots
+│   └── shaders/         # Bundled HLSL example shaders & WGSL helpers
+├── crates/
+│   ├── daemon/          # Background engine, DX12/MF rendering, WASAPI audio & tray
+│   ├── studio/          # Separate egui/eframe control panel & live previews
+│   └── shared/          # Config persistence, display info & named-pipe IPC
+├── installer/           # Inno Setup script & PowerShell packaging scripts
+└── tools/dxc/           # DirectX Shader Compiler notices & licenses
+```
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Short version: keep playback + tray in the daemon, Studio separate, validate media before it can replace the active wallpaper, and don't claim resource numbers without measuring through the shipped executables.
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE). Third-party libraries and the bundled DXC compiler keep their own licenses: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+<div align="center">
+  <br>
+  Made by <a href="https://github.com/vxt90s">vxt90s</a>
+</div>
