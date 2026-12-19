@@ -38,7 +38,7 @@ LumenWall plays your own **videos and shaders** as desktop wallpapers. A tiny al
 Library cards show a **muted live preview on hover** — move away to stop it, click to apply. Three reactive HLSL examples ship in `shaders\examples` after install: `anime_multiverse` (night ocean, chakra orb, fire wisps), `nebula_drift` (parallax deep-space nebula) and `synthwave_grid` (retro sun + perspective grid).
 
 <div align="center">
-  <img src="assets/screenshots/studio.png" width="860" alt="LumenWall Studio — live wallpaper library">
+  <img src="assets/studio.png" width="860" alt="LumenWall Studio — live wallpaper library">
 </div>
 
 ## ⚡ Performance
