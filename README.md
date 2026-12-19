@@ -10,6 +10,7 @@
   <a href="https://github.com/vxt90s/LumenWall/actions/workflows/windows-build.yml">
     <img src="https://github.com/vxt90s/LumenWall/actions/workflows/windows-build.yml/badge.svg" alt="Windows build">
   </a>
+  <img src="https://img.shields.io/badge/Windows-11%20x64-0078D6?style=flat-square&logo=windows" alt="Windows 11 x64">
   <img src="https://img.shields.io/badge/Rust-2024-DEA584?style=flat-square&logo=rust" alt="Rust 2024">
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License">
 </p>
