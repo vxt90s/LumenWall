@@ -37,93 +37,29 @@ LumenWall plays your own **videos and shaders** as desktop wallpapers. A tiny al
 
 Library cards show a **muted live preview on hover** — move away to stop it, click to apply. Three reactive HLSL examples ship in `shaders\examples` after install: `anime_multiverse` (night ocean, chakra orb, fire wisps), `nebula_drift` (parallax deep-space nebula) and `synthwave_grid` (retro sun + perspective grid).
 
-## ⚡ Performance (measured on real hardware)
-
-Windows 11 · RTX 3050 · 1920×1080 · 4K/30 FPS source played through its cached 1080p proxy:
-
-| Metric | Result |
-|:--|:--|
-| Playback | **29.6 FPS** average (30 FPS source) |
-| Daemon CPU | **~0.4 %** (normalized across 12 logical processors) |
-| RAM working set | **~85 MiB** average, ~101 MiB peak |
-| Dedicated VRAM | **~91 MiB** |
-| Paused CPU | **~0.1 %** — the render loop fully sleeps |
-
-Older reference (GTX 1660 SUPER): 4K direct peaked at 312 MiB VRAM; through the proxy it dropped to ~91–103 MiB. Verification covers one Windows PC so far — treat these as real measurements on that machine, not universal guarantees.
-
-## 📥 Download & install
-
-Grab the finished installer:
-
-```
-dist\LumenWall-Setup.exe
-```
-
-Per-user install (no admin), Start-menu shortcut, automatic start at sign-in, clean uninstall. Idhar se seedha chalao — **Install** → Studio khulta hai → apna video import karo → wallpaper set ho gaya. 🎉
-
-## 🚀 Quick start
-
-1. Run `LumenWall-Setup.exe` (or start `lumenwall-studio.exe` from a release folder).
-2. Click **＋ Import** and pick videos or shaders from your disk.
-3. Hover a card for a live preview, click it to apply.
-4. Close Studio whenever — the daemon keeps playing. Stop it anytime from the tray icon (**Exit**).
-
-Settings, library and thumbnails live in `%APPDATA%\LumenWall`. Oversized videos are converted to a display-sized proxy in the background at Windows background priority; playback switches only after the proxy passes a first-frame decode check, and the original file is never touched.
-
-## 🖥️ Requirements
-
-- **Windows 11 x64** (Windows 10 22H2 intended, not yet verified)
-- Direct3D 12-capable GPU for shaders
-- Media Foundation codecs for video (support varies with installed codecs)
-- [Microsoft VC++ x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) on a clean Windows install
-
-Windows ARM64, macOS and Linux are not supported.
-
-## 🔨 Build from source
-
-Needs Rust 1.95+, Visual Studio C++ Build Tools and a Windows SDK. In an x64 Developer PowerShell:
-
-```powershell
-rustup target add x86_64-pc-windows-msvc
-cargo fmt --all -- --check
-cargo check --workspace --locked --target x86_64-pc-windows-msvc
-cargo build --workspace --release --locked --target x86_64-pc-windows-msvc
-```
-
-Executables land in `target\x86_64-pc-windows-msvc\release`. The logo, tray icon and multi-size app icon are generated reproducibly from `assets\brand\lumen_mark.svg` during the build.
-
-### Build the installer
-
-Install [Inno Setup 7](https://jrsoftware.org/inno-setup/downloads), download the Windows archive from the [DXC v1.10.2611 release](https://github.com/microsoft/DirectXShaderCompiler/releases/tag/v1.10.2611), put `dxc.exe`, `dxcompiler.dll` and the license files in one folder, then:
-
-```powershell
-.\installer\build.ps1 -DxcDirectory "C:\path\to\dxc" -InnoCompiler "C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
-```
-
-Output: **`dist\LumenWall-Setup.exe`**. (Inno Setup has separate commercial-use terms — check before commercial builds. The LumenWall source stays MIT.)
-
-## 🗂️ Project layout
-
-```
-crates/
-  daemon/   wallpaper engine, tray, Media Foundation playback, shaders, audio
-  studio/   library & settings UI (separate process, talks over named pipe)
-  shared/   config, display helpers, IPC protocol
-assets/     brand artwork + UI icons (all local, reproducible)
-installer/  per-user Windows setup (Inno Setup)
-```
-
-Closing Studio leaves the daemon alive; all mutations go through the shared named-pipe protocol.
-
-## 🤝 Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Short version: keep playback + tray in the daemon, Studio separate, validate media before it can replace the active wallpaper, and don't claim resource numbers without measuring through the shipped executables.
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE). Third-party libraries and the bundled DXC compiler keep their own licenses: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
-
 <div align="center">
-  <br>
-  Made by <a href="https://github.com/vxt90s">vxt90s</a>
+  <img src="assets/screenshots/studio.png" width="860" alt="LumenWall Studio — live wallpaper library">
 </div>
+
+## ⚡ Performance
+
+LumenWall is designed to stay out of the way while you work or game:
+
+* **Two-process design:** Only the background daemon (`lumenwall-daemon.exe`) runs after you close Studio, keeping idle memory and CPU usage minimal.
+* **Smart playback:** Renders natively through Direct3D 12 and Windows Media Foundation, with high-bitrate proxy caching built on a low-priority background thread.
+* **Automatic sleep:** When paused (manually, on battery saver, or during a fullscreen app/game), the render loop goes to sleep so GPU work drops off.
+* **Live telemetry:** Check real-time CPU, GPU, VRAM, and RAM usage directly inside the Studio top bar.
+
+## 📥 Download & Install
+
+Get the latest pre-built Windows installer directly from GitHub Releases—no Rust or developer tools required:
+
+1. Go to the **[LumenWall Releases page](https://github.com/vxt90s/LumenWall/releases/latest)**.
+2. Download **`LumenWall-Setup.exe`** (and optionally **`SHA256SUMS.txt`** to verify the download).
+3. Double-click `LumenWall-Setup.exe` to install for your Windows user (no administrator rights needed).
+4. If Windows SmartScreen appears, click **More info** → **Run anyway**.
+
+To verify the installer integrity in PowerShell:
+
+```powershell
+(Get-FileHash .\LumenWall-Setup.exe -Algorithm SHA256).Hash -eq (Get-Content .\SHA256SUMS.txt).Split(' ')[0].ToUpper()
