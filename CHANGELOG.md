@@ -1,0 +1,180 @@
+# Changelog
+
+## 3.0.3 — Bug-Fix Update: Update Link Fix, Live Video & Windows 10 Taskbar
+
+- **Update Link Fix:** GitHub Releases API JSON contains both `"url"` (raw JSON REST endpoint) and `"html_url"` (human webpage). `parse_release_manifest` previously checked `"url"` first, causing **Download Update ↗** and tray update notifications to open raw JSON in the browser instead of the GitHub Releases page. `parse_release_manifest` now prefers `"html_url"`, `sanitize_release_url` rewrites any `api.github.com/repos/...` URL to `https://github.com/.../releases/tag/v...`, `UpdateState::from_json` auto-heals cached `update-state.json` entries on load, and `open_https_url` sanitizes URLs before opening.
+- **Update Modal Truncation Polish:** Lowered bullet label rect height in Studio's *"What's New & Fixed"* modal (`22.0` -> `20.0`) so long items cleanly truncate with a single-line ellipsis instead of vertically clipping on narrow windows.
+- **Includes All 3.0.2 & 3.0.1 Fixes (#10–#12, #16, #17, #19):** Retains live video/image startup independent of static wallpaper verification, AppData poster storage, monochrome Windows 10 acrylic glass taskbar across all styles, Windows 11-only Start Menu clarity, Start Menu / Phone Link clipping fixes, multi-monitor HUD bounds, Smart App Control fallback/activation retries, RustyFiles compatibility, radial wheel auto-hide, and portrait display detection.
+
+## 3.0.2 — Bug-Fix Update: Live Video Playback & Windows 10 Taskbar Fixes
+
+- **Live Video & Image Startup (#16):** Live Direct3D 11 / DirectComposition playback now attaches independently even when Windows rejects static wallpaper verification (e.g., Windows Spotlight, Slideshow, Span, or Group Policy restrictions). Moved managed composed posters from `Pictures\LiteWallpaper` (often locked or redirected by OneDrive / Controlled Folder Access) to `%LOCALAPPDATA%\LiteWallpaper\posters`, added `PerMonitorV2` DPI context + `IDesktopWallpaper::Enable(true)` + async readback retry + single-monitor `SystemParametersInfoW` fallback + normalized Unicode/canonical path comparison, and preserved legacy `Pictures\LiteWallpaper` cleanup/restore compatibility.
+- **Windows 10 Taskbar Glass Styles (#19):** Replaced the `ACCENT_DISABLED` fallback (which turned the Windows 10 taskbar pitch black for `Shelf`, `Pill`, `Islands`, and `Prism`) with monochrome Windows 10 acrylic glass (`ACCENT_ENABLE_ACRYLICBLURBEHIND` with non-zero alpha on build >= 17134, blur fallback earlier). Clamped Windows 10 horizontal `SetWindowRgn` insets to `<= 4` DIPs so the Start button is never clipped, added fullscreen reset and `SWP_FRAMECHANGED`/`RedrawWindow` restore repainting, and added a lightweight 500ms keep-alive reapply on Windows 10 so Explorer hover/flyouts do not flash the bar back to black.
+- **Windows 10 Start Menu Clarity (#19):** Custom Start Menu styling relies on Windows 11 XAML Diagnostics; Studio now disables and unchecks Start Menu controls on Windows 10 and displays *"Windows 11 required · Native Windows 10 Start Menu is kept"*.
+- **Includes All 3.0.1 Fixes (#10–#12, #17):** Retains Start Menu / Phone Link clipping fixes, multi-monitor Taskbar Live Stats HUD bounds, Smart App Control policy-block fallback & activation retries, RustyFiles compatibility, radial wheel auto-hide, and vertical/portrait display detection.
+
+## 3.0.1 — Bug-Fix Update: Start Menu & Phone Link Clipping, Multi-Monitor HUD & Stability
+
+- **Start Menu & Phone Link Clipping (#17):** Removed forced width/height/alignment clamps from outer Windows 11 Start Menu flex containers (`StartBlendedFlexFrame` / `FrameRoot`), switched work-area DPI measurement to the Start `CoreWindow` monitor (`MonitorFromWindow` + dynamic `GetDpiForWindow`), and added live Phone Link companion detection/styling so neither the Start Menu nor companion sidebar clips across DPIs or screen sizes.
+- **Multi-Monitor Taskbar Live Stats HUD (#17):** Expanded `LiteWallpaper.TaskbarTap.dll` shared state (v21) to publish exact per-monitor content, Widgets, and tray bounds from `explorer.exe`. Replaced the blind `0.40 * width` estimate with responsive collision-free fitting that trims trailing metrics or moves/hides cleanly instead of overlapping Start, Search, or secondary-monitor bars, and shifts for Widgets only on primary monitors.
+- **Smart App Control Resilience & Activation (#17):** Added `TapStatus::PolicyBlocked` detection (`4551` / `1260` / `577` / `0xC0000428`) so blocked XAML helpers stop retrying and fall back cleanly instead of leaving UI half-broken. `Controller::open_ui()` activates existing Studio windows before spawning and notifies via tray balloon when Windows policy blocks `LiteWallpaper.exe`; `LiteWallpaper.exe` retries window lookup briefly during startup; `Install.ps1` calls `Unblock-File` on installed files; and `InternalName` PE metadata is embedded on all executables.
+- **Included Post-3.0.0 Fixes (#10–#12):** Ships RustyFiles desktop/shell compatibility (`5d27927`, #10), radial wheel fullscreen & app-overlap auto-hide (`5d27927`, #11), and vertical/portrait display detection across Duplicate, Per-Monitor, and Span modes (`d544430`, #12).
+
+## 3.0.0 — Adaptive Hardware Engine, Desktop Tools, 31 Widgets, Smooth Crossfade & All Fixes
+
+- **Adaptive Hardware Efficiency Engine & Pre-Unlock Boot Priming:** Closed-loop `AdaptiveGovernor` measures host capabilities and real-time CPU load/frame cadence across Modern, Standard, and Legacy hardware profiles (`Auto / Eco / Quality / Custom`), automatically throttling HUD polling and scaling internal swapchain resolution (`compute_scaled_swapchain_size`) without quality loss on modern desktops — while pre-unlock frame-0 priming ensures your live wallpaper is already ready behind the lock screen at Windows boot.
+- **Desktop Tools — Glass Taskbar, Compact Start Menu & Live HUD:** Customize the Windows 11/10 taskbar (**Clear**, **Pill**, **Split**, **Shelf**, **Prism HUD**) alongside a translucent Liquid-Glass / Prism **Start Menu** (now safely clamped across all Windows 11 builds and small screens so right-side controls never clip) and a hardware-monitored **Taskbar Live Stats HUD** (CPU, RAM, GPU, Network, SSD).
+- **Liquid-Glass Radial App Wheel (`Ctrl+Alt+Space` / customizable key or mouse, #11):** Frameless spring-animated shortcut ring with crisp native 48px Windows shell icons, shipping with 5 universal Windows defaults (**This PC**, **Browser**, **Task Manager**, **Drive D**, **Settings**), plus automatic hiding when a fullscreen app is active or when any app window overlaps the floating edge tab (with dedicated **Hide on overlap** and **Hide in fullscreen** toggles).
+- **31 Native Direct2D Desktop Widgets:** Analog/digital Clocks, Nothing OS dot-matrix widgets, Liquid Glass cards, Audio spectrum/controls, and live System telemetry widgets with draggable positioning, opacity/scale/accent controls, and curated 5-widget starter pack.
+- **Smooth Wallpaper Crossfade Transitions & Preloader (#9):** Precompiled HLSL `PS_NV12_CROSSFADE` and `PS_BGRA_CROSSFADE` quintic transitions (`Off`, `300ms`, `500ms`, `1s`), bounded background `WallpaperPreloader` (max 2 items / 64 MB ceiling), and zero-stutter hot media swap across videos, GIFs, and static images.
+- **Rich Update Changelog Notifications:** Clicking the glowing `Update X.Y ↗` studio pill opens a monochrome **"What's New & Fixed"** summary modal detailing every highlight and fix alongside the enhanced tray update toast.
+- **Community Bug Fixes & Packaging Hardening (#1–#12):**
+  - **#1 Desktop Host:** Classic `WorkerW` fallback under `raised-progman` without direct icons, mixed-DPI `TOL = 8` tolerance, unconditional `0x052C` fallback, and explicit unready-output diagnostics.
+  - **#2 / #8 AV False-Positive Mitigation & Startup Task Ownership (#5):** Replaced child `icacls.exe` spawns with in-process `.NET` ACL APIs, removed hidden window launch flags, embedded `VERSIONINFO` resources on `LiteWallpaper.TaskbarTap.dll`, hardened Setup Wizard flags (`/highentropyva+ /debug- /subsystemversion:6.01`), fixed Task Scheduler SID/domain/`.\` user matching & **Start with Windows** toggle sync, and updated `SECURITY.md` verification guidance.
+  - **#3 / #4 Multi-Monitor & Audio:** Fixed single-monitor `PRIMARY_TARGET` selection, enforced stereo WASAPI prefill & clean EOS draining, and added `audio_domain` reconciliation.
+  - **#6 / #7 Legacy WDDM 1.x GPU & Resource Budget:** Bypassed unsupported WDDM 1.x budget HRESULT `2209436776` (`0x8876086A`), added `Present` fallback for unsupported flip flags, and reopened software `RGB32` readers cleanly without `MF_SOURCE_READER_D3D_MANAGER`.
+  - **#10 RustyFiles Desktop & Shell Mode Compatibility:** Excluded `rustyfiles.DesktopCover` / `rustyfiles.CornerPatch` shell overlays and unowned non-app `WS_EX_TOOLWINDOW` surfaces from fullscreen, focused-app, taskbar, and occlusion coverage detection, and added `rustyfiles.exe` `Progman`/`WorkerW` topology support so clicking or using RustyFiles' desktop never stops live wallpapers.
+  - **#11 Radial Wheel Fullscreen & App-Overlap Auto-Hide:** Automatically hides the floating edge trigger tab and open radial wheel in fullscreen apps/games, hides the floating tab whenever an app window overlaps it, and adds **Hide on overlap** / **Hide in fullscreen** toggles in Desktop settings.
+  - **#12 Vertical & Portrait Display Detection:** Added per-monitor-v2 DPI enforcement, `DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME` GDI device matching, and rotated bounds resolution (`90`/`270` deg) plus relaxed unique-monitor poster fallback so vertical/portrait monitors are reliably detected and work across Duplicate, Per-Monitor, and Span modes.
+
+## 2.1.0 — Linux KDE Plasma, Update Notifications & Faster Previews
+
+- **Linux KDE Plasma is here:** Native Linux port for KDE Plasma 6 / 5 (Wayland + X11) with the same pure-Rust core, the monochrome studio UI, KGlobalAccel hotkeys, PipeWire/PulseAudio auto-mute and a tray icon. Ships as a Debian/Ubuntu `.deb` and a portable `.tar.gz` (x86_64). **Note:** due to limited resources the Linux version has not been tested as thoroughly as Windows; we would appreciate your feedback via GitHub Issues.
+- **Built-in update notifications (Windows):** The runtime checks GitHub Releases at startup and every 6 hours using the built-in WinHTTP stack (no extra dependencies). A new version shows a one-time tray notification, an "Update available" tray menu item, and a small glowing `Update X.Y ↗` pill in the studio header. Nothing is downloaded or installed automatically.
+- **Faster previews, less memory:** Wallpaper previews load about 17× faster and use about 97% less preview RAM compared with 2.0.0.
+- **Cold start in about 37 ms** (37.44 ms median measured on the Linux runtime).
+- **New and improved controls:** Global hotkeys, per-app smart pause (pause wallpaper when chosen apps are in front), light/dark auto-switch by time of day, and cleaner synchronized audio.
+- **Bug fixes:** Community-reported issues #1–#5 and other Windows/Linux audio, setup and policy problems resolved.
+- **Version display:** The studio sidebar now shows the real build version (`2.1`) taken from the build identity instead of a hard-coded label.
+
+Everything from 2.0.0 is retained: pure-Rust Win32 + Direct3D 11 + Media Foundation + Direct2D, hardware DXVA decode, `Fill`/`Fit`/`Stretch`/`Center` framing, `Per-Monitor`/`Duplicate`/`Span`, FPS caps, speed `0.10×`–`4.00×`, hardware color controls, WASAPI audio and occlusion-based auto-pause.
+
+## 2.0.0 — Pure Native Rust Engine, Monochrome Sunlit UI & Brand Overhaul
+
+- **Full Pure-Rust Workspace Port (`litewall-core`, `litewall-win`, `litewall-media`, `litewall-runtime`, `litewall-ui`):**
+  - Replaced legacy C++/CMake executables with two self-contained static-CRT Windows x64 binaries (`LiteWallpaper.exe` and `LiteWallpaper.Runtime.exe`) with zero external VC++ redistributables, WebView, or Electron dependencies.
+- **Sculpted 3D Monochrome Prism Brand & System-Wide Icon Parity:**
+  - Redesigned the official emblem (`assets/branding.png`, `logo.png`) and built a Win32-compliant 9-resolution uncompressed BGRA+PNG icon (`assets/lite-wallpaper.ico`, `16px`–`256px`).
+  - Applied uniform icons across `LiteWallpaper.exe`, `LiteWallpaper.Runtime.exe` (`WNDCLASSEXW`), the runtime system tray, `LiteWallpaper-2.0.0-Setup.exe` (`LoadImage` + `WM_SETICON`), Start Menu & Desktop shortcuts, and automatic Windows Shell icon cache refresh (`SHChangeNotify` + `ie4uinit.exe -show`) during installation so Task Manager, Explorer, and the taskbar update immediately.
+- **Pure Monochrome Sunlit UI & Setup Wizard:**
+  - Aligned 2-column Direct2D interface across three streamlined views (**Wallpaper**, **Playlists**, **Preferences**) with zero diagnostics clutter, focused transport controls, responsive scaling (`1100×660` to 4K DPI), drag-and-drop import, cached stills, and `0 MB` UI memory footprint when closed.
+  - Added dark custom-themed **Lite Wallpaper Setup Wizard** (`LiteWallpaper-2.0.0-Setup.exe`) embedding and SHA-256 verifying the exact portable package payload with custom directory selection, shortcut toggles, and Task Scheduler startup options.
+- **Expanded Media Pipeline & Workflow Controls:**
+  - Hardware DXVA `NV12` video decode (`H.264`, `HEVC`, `AV1`) paired with `D3D11_USAGE_DEFAULT` (`BindFlags: 0`) `UpdateSubresource` BGRA upload for animated **GIFs** and static images up to **8K**.
+  - Added **Center** framing alongside **Fill / Fit / Stretch**, **Per-Monitor / Duplicate / Span** output modes, frame rate caps (**Native / 30 / 60 / 120 FPS**), speed control (`0.10×`–`4.00×`), hardware video processor color controls (**Brightness / Contrast / Saturation / Hue / Sharpness**), and **WASAPI** audio with fullscreen and concurrent-audio auto-mute.
+- **Root-Cause Runtime Self-Healing & Auto-Recovery Fixes:**
+  - Added active `DXGI_STATUS_OCCLUDED` recovery probing (`VideoPresenter::test_occlusion()` every `500ms` while occluded) and presentation-change wake events so playback resumes immediately when the desktop returns.
+  - Added stale async `OnReadSample` guard preventing Media Foundation `source.pending` stalls across rapid seeks/switches.
+  - Added Windows 11 `raised-progman` Z-order & visibility self-healing (`DesktopHost::ensure_attached()`) on desktop reveal, unlock, resume, and shell reorder events.
+  - Unified all runtime failure/fallback paths under a single bounded exponential auto-recovery ladder (`250ms`–`30s`) and added COM initialization (`ComInit`) for image/GIF `--preview` inspection.
+
+## 1.1.2: poster publish fix
+
+- **Root cause: composed poster rename raced its own WIC stream.** `compose_output_poster`
+  wrote the pending PNG, committed the encoder, released only the stream pointer, and
+  immediately called `MoveFileExW`. The frame and encoder still held the file open, so the
+  publish failed with `ERROR_SHARING_VIOLATION` (32). The topology transaction treated the
+  unverified poster as an unsupported target, never built the video host, and reported only
+  the generic static fallback. The encoder, frame and stream are now released before the
+  atomic publish; transient sharing/access errors get a short bounded retry.
+- **The fallback reason is now visible.** Poster composition/installation errors are retained
+  and reported as the output blocker and top-level status error, instead of being swallowed.
+- **Regression test.** `product-tests` composes a valid PNG into a private temporary
+  directory, verifies publication, and verifies reuse. This fails on the pre-fix code because
+  the publish step cannot rename the still-open pending file.
+- No UI layout, runtime architecture, decoder, presenter, coverage, topology, thread or timer
+  design changed. The 1.1.1 monochrome control app and all 1.1.0 fixes remain.
+
+## 1.1.1: monochrome refinement of the 1.1.0 control app
+
+- **Refined, not replaced.** The 1.1.0 layout, navigation, page composition, control IDs and
+  behavior are retained. The rejected 1.2.0 editorial/dashboard experiment is not part of this
+  release; only presentation changed.
+- **Neutral monochrome surface.** The blue/green accent system is gone: black and gray only,
+  flat shell, restrained single-pixel borders, consistent 8–10 px radii, a grayscale brand
+  asset, white primary actions and a selected-destination block in white. No gradients,
+  shadows, neon, blur or decorative color.
+- **Typography and alignment.** Card titles, overlines, metadata and library rows use a more
+  legible scale; values and labels align to the same 18 px content edge; the About column uses
+  hairline sections instead of stacked cards; the Preferences optimizer area no longer
+  stretches into empty space.
+- **Truthful states.** ERROR is now a first-class page chip, the preview names an unavailable
+  source, and the footer keeps the full explanation. Empty library and empty playlist states
+  remain explicit. The default window opens without a misleading focus ring on Add.
+- **Minimum-size behavior.** The library list uses whole rows in the compact layout, scrolls the
+  selected row into view, and cannot collide with the action buttons. The 200% layout was
+  captured through a test-only DPI hook; the hook is excluded from the shipped build.
+- **No runtime change.** No decoder, presentation, coverage, topology, thread, timer or polling
+  code changed. The UI still paints only on change and closing it exits the UI process.
+
+## 1.1.0: redesigned control app, measured memory work, Windows 10 coverage fix
+
+- **Complete control-app redesign.** New navigation rail with drawn icons, page headers and an accurate runtime-state chip, premium card surfaces, consistent 4/8/16/24 spacing, Segoe UI Variable typography with Segoe UI fallback, segmented Fill/Fit/Stretch controls, quiet toggle switches, refined dropdowns/sliders/library rows, real empty states for library/preview/playlist, and a transport footer. The window uses a dark caption on Windows 11 and current Windows 10 (attribute 20 with 19 fallback), rounded corners where supported, and no custom frame hacks. All existing functions and control IDs are preserved; policies remain only in Preferences and live visuals/speed remain on Wallpaper. Closing the window still exits the UI process.
+- **Windows 10 coverage fix.** `DWMWA_SYSTEMBACKDROP_TYPE` is a Windows 11 22621+ attribute. On Windows 10 the query fails and the classifier previously treated every window as uncertain, so a fully covered desktop could never issue a coverage certificate. An unsupported attribute is now correctly read as "no system backdrop"; real DWM failures remain uncertain. Covered playback can pause on Windows 10 instead of rendering behind windows.
+- **No per-launch composed-poster writes.** Per-display static posters are named by a hash of the source poster revision, output geometry and fit, written atomically and reused when intact. The old code wrote a new `beta-<GUID>.png` on every runtime start and repeated the WIC decode/scale. The in-memory composed-poster cache is capped at 12.
+- **Bounded, path-keyed UI still cache.** Library thumbnails are cached by poster path and only newly visible rows are decoded; re-filtering or scrolling no longer re-decodes the same stills. The preview stays 1280×720 and the cache is bounded by the 64-item library plus one preview.
+- **Measured memory attribution.** `status`/`diagnostics` now report process working set, private working set/commit, pagefile usage, paged/nonpaged pool, page faults, DXGI local/shared GPU usage, decoder retained frames/surface budget and an arithmetic swapchain estimate. Preferences → Build & diagnostics shows the live values. A new report explains why different laptops report different memory and includes isolated 1080p30/60, 1440p30 and 4K30/60 measurements.
+- **Actionable media errors.** Media Foundation failures now carry a plain-language cause where one is verified: missing codec / Windows N Media Feature Pack, unsupported hardware decode, unsupported file format, corrupt file, no video stream, I/O error. Unmapped HRESULTs add nothing invented.
+- **Accessibility and state accuracy.** Combos and edits have explicit accessible names; toggle buttons report as check buttons with On/Off state; failed startup-task changes restore the displayed toggle. The display combo no longer claims "Static fallback" before the runtime has decided.
+- **No runtime architecture change.** Still event-driven, demand-driven, one decoder domain per asset/adapter, at most three retained decoded frames and one presenter per output. No polling, helper process, new runtime thread, or memory-trimming trick.
+
+## 1.0.3: release integrity and recovery hardening
+
+- The installer is compiled from the exact portable ZIP produced in the same run, and the build fails unless the payload embedded in the Setup executable is byte-identical to that ZIP (root, version, commit, every file hash). The release pipeline no longer hard-codes the archive root; it discovers and cross-checks it. A new `check-package.ps1` gate runs in the build, in CI and in fixture tests.
+- Release metadata is measured from this run's artifacts and logs: version, commit, sizes, SHA-256 hashes and the CTest pass count are read from the outputs, not typed in. A stale hard-coded test tally was removed, and a generated verification report lists what was and was not verified.
+- Startup mapping recovery is bounded and event-anchored: fast ladder (250 ms / 1 s / 3 s / 8 s / 15 s) plus a 60 s tail, five times maximum, re-armed by shell, display and lifecycle events; desktop-pending waits for native evidence and an exhausted recovery stays quiet. No polling, no new thread.
+- Windows fit **Span** is now a named blocker (wallpaper-position). The control app detects it during Apply and offers to set the fit to **Fill** and continue, after a short confirmation, because it changes a Windows setting. The status line states "Windows fit is Span".
+- The production host-qualification rule moved to one shared predicate used by both the topology check and the tests; the test-only Windows-build pin that never existed in production was removed.
+- A terminal decoder exit writes a small breadcrumb (reason, version, commit, time) that `status` and the control app report as guidance; the next successful start clears it.
+- IPC replies that would exceed the 16 KiB pipe limit degrade to an explicit bounded error document instead of terminating inside the write; the boundary is covered by tests.
+- Offline optimizer copies are sized for one explicit display (selected output, else primary) following the current Windows fit: Fill covers, Fit contains, Stretch maps per axis, High Quality keeps detail; never upscaled; exact integer sizing so the same inputs always give the same target; the plan records the display, refresh, fit and display count, and labels the estimated size as rough.
+- Interrupted conversions are retryable: unique per-attempt partial names plus a stale-partial sweep that runs only while the conversion mutex is held and only for files older than an hour.
+- The generated-poster cache deletes a file only when no live display references it and Windows is not currently showing it.
+- Autostart diagnostics record the actual Task Scheduler state and any leftover legacy Run key; the obsolete stored command was removed.
+- Installing registers a per-user Apps and Features entry (HKCU, no elevation); uninstall removes it when it points at that installation.
+- Windows CI added: configure/build with the shipped feature set, full CTest suite, release-script contracts and package-integrity fixtures, then package + setup + cross-check with artifact upload.
+- Still unofficial and unsigned: no author identity, license or support URL is configured, and the release notes say so. No change to decode, presentation, coverage or topology architecture.
+
+## 1.0.2: reliability fixes
+
+- Fixed motion staying off after login when the session was still reported as locked. The lock state is now read from the session and from the input desktop, and re-checked on later desktop events without any timer, instead of once at startup.
+- Fixed the low-memory static fallback never clearing. The runtime re-reads current memory on later events and at least every 15 seconds while the fallback is active (it no longer needs the separate high-memory signal and never depends on an unrelated event), waits at least 10 seconds to avoid start/stop churn, and Apply or Resume clears a stale state at once. Genuine low memory still keeps the static wallpaper.
+- Apply now sends the stored display identity with the monitor path, and an existing saved assignment whose path changed is migrated instead of duplicated. Saved configurations keep working.
+- The status line states the real reason when motion is not playing (locked session, low memory, paused, fullscreen, covered, power policy, unresolved display, static fallback).
+- Offline optimization: a copy is offered only for about 2x fewer decoded pixels, a lower frame rate, or a compatibility need (not for file size alone). Frame-rate capping no longer halves a 45 FPS source to 22.5. A result that is not smaller and reduces nothing is discarded. The rotated-video message no longer promises a conversion that cannot be made. The original is never modified.
+- About, installer and version strings now agree on 1.0.2, and the comparison card is labeled as one earlier test of Lite 0.5 and includes the metric where Lively was lower.
+- No change to decode, presentation, coverage or topology architecture. Builds remain unsigned; no source license is chosen.
+
+## 0.6.4 Beta release candidate — final engine pass
+
+- System resume rebuilds playback automatically after an armed suspend release, using native events and preserving independent inhibits. Stop cancels restore intent; duplicate wake notifications do not rebuild an active decoder.
+- Relinking a moved original preserves the reversible optimized-copy relationship when cached size/revision evidence matches. A replacement with different identity detaches stale links; relinking also works at library capacity.
+- Restore and system suspension have truthful status labels. Final real reboot/logon and physical sleep/wake checks remain pending.
+- Supported native video filters and immediate Reset are on Wallpaper below Playback; no separate Adjustments page. Policies remain only in Preferences.
+- Interrupted startup topology transactions remain Waiting for desktop and recover from shell/display events. Verified native posters are not redundantly reinstalled.
+- Fixed startup phase timestamps expose process, shell, topology, host, device, decoder, first decoded sample and successful Present boundaries.
+- Offline preparation accounts for monitor refresh, retains cinematic rational rates and allows High Quality to retain source detail. Ideal sources are not recompressed without a useful expected benefit.
+- No new runtime thread, polling loop, decoder or rendering pass. The local original/prepared comparison is documented separately; it is not a universal savings claim.
+- Actual final-build reboot/logon verification remains required before a 1.0 release; public identity, license and signing remain unconfigured.
+
+## 0.6.3 Beta release candidate
+
+- Rebuilt native control UI using Direct2D/DirectWrite and cached WIC stills; pure-black shell, fixed footer and independent clipped panes.
+- Separated product model, layout, rendering, interaction, IPC and background work.
+- Stable logical keyboard order, native slider accessibility names and legacy selection policy recovery.
+- Runtime-owned notification icon with Open, Pause/Resume, playlist Next/Previous, Stop & restore and Exit; TaskbarCreated recreation.
+- Immediate compatible per-output policy updates retain decoder/host ownership; independent inhibit sources remain independent.
+- Installed 0.5 fullscreen Release failure reproduced with actual Chrome video and its no-redirection style; current candidate verified with that real app.
+- Public publication remains deferred; unsigned local candidate, owner identity/license decisions pending.
+
+## 0.6.2 Beta candidate
+
+- Final native black UI and approved branding; cached still preview and file information.
+- Library/playlists, per-output framing/settings, speed, supported live adjustments and policies.
+- Optional runtime-only startup and offline prepared copies preserving originals.
+- Guarded media compatibility and two-output adapter-domain architecture.
+- Correct fullscreen admission including composition-only foreground windows.
+- Immediate policy synchronization and older-runtime replacement on Apply.
+- Compiled identity, per-user installer/removal and release integrity pipeline.
+
+Public release awaits owner identity/license decisions. Historical architecture failures and local performance evidence remain in docs and Git history; no universal performance claim is made.

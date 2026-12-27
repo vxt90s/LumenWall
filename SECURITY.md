@@ -1,0 +1,22 @@
+# Security Policy — Lite Wallpaper
+
+## Authentic Releases & Verification
+
+Official releases are published at **https://github.com/vxt90s/LumenWall/releases** and built directly from tagged commits on `vxt90s/LumenWall`.
+
+Before running downloaded binaries:
+1. Verify the SHA-256 digest of `LiteWallpaper-<version>-Setup.exe` and `LiteWallpaper-<version>-windows-x64.zip` against `SHA256SUMS.txt` attached to the corresponding GitHub Release.
+2. Verify embedded Setup Wizard payload integrity with `.\LiteWallpaper-<version>-Setup.exe --verify-payload`, which checks `package.json` hashes, payload root, and the exact built commit SHA without installing.
+3. Unless explicitly signed with a trusted Authenticode timestamped certificate, release binaries are unsigned. Do not disable Windows SmartScreen or Defender globally; verify source digests and checksums instead.
+
+## Reporting a Vulnerability
+
+If you discover a security issue (such as IPC boundary bypass, unsafe path handling, privilege/Task Scheduler abuse, or parser crash):
+- Please do **not** post exploit details, personal file paths, or credentials in public issues.
+- Report via [GitHub Security Advisories](https://github.com/vxt90s/LumenWall/security/advisories/new) or open a minimal inquiry at [GitHub Issues](https://github.com/vxt90s/LumenWall/issues).
+
+## Signing & SmartScreen / False-Positive Transparency
+
+Release signing keys and certificates are never committed to source control or CI configuration. `tools/lite-wallpaper/sign-release.ps1` requires a pre-provisioned certificate in the local user store with a valid chain and RFC3161 SHA-256 timestamping.
+
+To minimize heuristic antivirus false positives on unsigned community installers, `LiteWallpaper-<version>-Setup.exe` is compiled with `/highentropyva+`, `/debug-`, `/subsystemversion:6.01`, and complete PE `VERSIONINFO`/assembly metadata across all shipped binaries (`LiteWallpaper.exe`, `LiteWallpaper.Runtime.exe`, `LiteWallpaper.TaskbarTap.dll`, and `Setup.exe`), and performs package extraction strictly in-process in native .NET C# (in-memory ZIP SHA-256 verification and extraction, in-process `.NET` `FileSecurity` ACLs without spawning `icacls.exe`, native `IShellLinkW` shortcuts, direct Win32 `SHChangeNotify`, managed directory/write probes, and `Microsoft.Win32.Registry` uninstall metadata) without invoking `powershell.exe -ExecutionPolicy Bypass`, `ie4uinit.exe`, `HKCU\...\Run` autostart edits, late-bound Task Scheduler COM reflection, or hidden background runtime launches on fresh installs. Startup registration and queries delegate cleanly to `LiteWallpaper.Runtime.exe` (`--register-startup`, `--unregister-startup`, `--query-startup`). Alternatively, extract the portable ZIP release directly without using `Setup.exe`. When a release binary is unsigned, users can verify exact reproducibility from source and submit false-positive samples to Microsoft Defender Security Intelligence (`https://www.microsoft.com/en-us/wdsi/filesubmission`) alongside the published `SHA256SUMS` digest.
